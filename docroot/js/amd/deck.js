@@ -960,11 +960,11 @@ app.deck = (function () {
             txt = txt.replace("*", ".*");  //allow wildcards in search terms
             const qonw = /"([^"]*)"|(\S+)/;  //quoted or non-whitespace
             const trms = txt.split(qonw).filter((t) => t && t.trim());
-            return trms.map((t) => new RegExp(t, "i")); }
+            return trms.map((t) => new RegExp("\\b" + t + "\\b", "i")); }
         function fieldMatch (fldval, rgxps) {
             return fldval && rgxps.some((re) => fldval.match(re)); }
         function regexMatch (fldvals, rgxp) {
-            return fldvals.some((fv) => fv.match(rgxp)); }
+            return fldvals.some((fv) => fv && fv.match(rgxp)); }
         function songMatch (song, flds, rgxps) {
             var mft = "";  //match field type: ar, ab, other
             const fldvals = flds.map((fld) => song[fld]);

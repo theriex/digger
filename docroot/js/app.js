@@ -280,7 +280,7 @@ app = (function () {
             const loadfs = diggerapp.modules.map((p) => "js/amd/" + p.name);
             amdtimer.load.start = new Date();
             jt.loadAppModules(app, loadfs, app.docroot, 
-                              mgrs.boot.initAppModules, "?v=261103"); }
+                              mgrs.boot.initAppModules, "?v=261120"); }
     }; //end mgrs.boot returned access interface
     }());
 
@@ -317,12 +317,12 @@ app = (function () {
             else {
                 elem.style.backgroundColor = "transparent"; } },
         //button disable/enable with fading
-        bdf: function (buttonid, disabled) {
+        bdf: function (buttonid, disable) {
             const button = jt.byId(buttonid);
-            if(disabled || state === "disabled") {
+            if(disable || !button.disabled) {
                 button.disabled = true;
                 button.style.opacity = 0.3; }
-            else {
+            else {  //!disable so enable
                 button.disabled = false;
                 button.style.opacity = 1.0; } },
         //make a cache busted url out of the endpoint and params
@@ -498,32 +498,45 @@ app = (function () {
         //          "lastheard":"2023-02-14T18:42:48Z",
         //          "common": 8645, "dfltrcv": 986, "dfltsnd": 0}]};
         const albdat = {
-            "The Future Sound of London":{
-                "Teachings From The Electronic Brain":{
-                    kwds:"Social,Flow", songs:[
-                        "Papua New Guinea [12_ Version]",
-                        "Max",
-                        "Everyone In The World Is Doing Something Without Me",
-                        "My Kingdom",
-                        "Smokin' Japanese Babe",
-                        "Antique Toy",
-                        "Lifeforms [Radio Edit]",
-                        "Yage",
-                        "Expander (Remix)",
-                        "Glass",
-                        "Far-Out Son Of Lung And The Ramnlings Of A Madman",
-                        "The Lovers",
-                        "Moutain Goat",
-                        "Cascade [Shortform]",
-                        "We Have Explosive [7_ Edit]"]}},
-            "Brian Eno":{
-                "Ambient 1: Music for Airports":{
-                    kwds:"Social,Flow,Ambient", songs:[
-                        "1/1",
-                        "2/1",
-                        "1/2",
-                        "2/2"]}},
-            "Gil Scott-Heron":{
+            //flowhigh: mid to high energy flow
+            "細野晴臣 & Bill Laswell":{
+                "Interpieces Organization":{
+                    kwds:"Social,Flow", "al": 71, "el": 69, songs:[
+                        "Interpieces"]}},
+            "Ströer Duo":{
+                "Fluchtweg Madagaskar":{
+                    kwds:"Social,Flow", "al": 27, "el": 53, songs:[
+                        "Jetzt"]}},
+            "Captain Yaba":{
+                "The Rough Guide To The Music Of Nigeria & Ghana":{
+                    kwds:"Social,Flow", "al": 31, "el": 55, songs:[
+                        "Neribalankina"]}},
+            "Mickey Hart, Zakir Hussain, Sikiru Adepoju, and Giovanni Hidalgo":{
+                "Global Drum Project":{
+                    kwds:"Social,Flow", "al": 55, "el": 53, songs:[
+                        "Under One Groove"]}},
+            "Afro Celt Sound System":{
+                "Volume 3: Further In Time":{
+                    kwds:"Social,Flow", "al": 15, "el": 64, songs:[
+                        "North"]}},
+            "DJ Soul Slinger":{
+                "Ecosystem":{
+                    kwds:"Social,Flow", "al": 65, "el": 82, songs:[
+                        "Juriti Remix"]}},
+            "Cosmos Vibration":{
+                "Artificial Intelligence":{
+                    kwds:"Social,Flow", "al": 55, "el": 74, songs:[
+                        "Alien Lenguaje"]}},
+            "Nils Petter Molvaer":{
+                "Recoloured":{
+                    kwds:"Social,Flow", "al": 15, "el": 65, songs:[
+                        "The Remix Album - Ligotage (TeeBee Mix)"]}},
+            "Askel & Elere":{
+                "Together with Ukraine":{
+                    kwds:"Social,Flow", "al": 59, "el": 70, songs:[
+                        "Orbiter"]}},
+            //socchill: chill easy social, not flow
+            "Gil Scott-Heron":{  //featured album for social display
                 "The Revolution Will Not Be Televised":{
                     kwds:"Social", songs:[
                         "The Revolution Will Not Be Televised",
@@ -537,39 +550,117 @@ app = (function () {
                         "Save the Children",
                         "Whitey on the Moon [Explicit]",
                         "Did You Hear What They Said?"]}},
-            "Kraftwerk":{
-                "Autobahn":{
+            "Duke Ellington Orchestra":{
+                "The Best Of Ken Burns Jazz":{
+                    kwds:"Social", "al": 42, "el": 55, songs:[
+                        "The Mooche"]}},
+            "Los Lobos":{
+                "Colossal Head":{
+                    kwds:"Social", "al": 15, "el": 55, songs:[
+                        "Can't Stop The Rain"]}},
+            "Gary Clail & On-U Sound System":{
+                "The Emotional Hooligan":{
+                    kwds:"Social", "al": 41, "el": 54, songs:[
+                        "Food, Clothes and Shelter"]}},
+            "Howlin' Wolf":{
+                "Red Rooster":{
+                    kwds:"Social", "al": 45, "el": 53, songs:[
+                        "Poor Boy"]}},
+            "Tones on Tail":{
+                "Pop":{
+                    kwds:"Social", "al": 42, "el": 54, songs:[
+                        "Happiness"]}},
+            "Hassan Hakmoun And Zahar":{
+                "Trance":{
+                    kwds:"Social", "al": 26, "el": 52, songs:[
+                        "Soudan Minitara"]}},
+            "Oceania":{
+                "Oceania CD":{
+                    kwds:"Social", "al": 22, "el": 56, songs:[
+                        "Kotahitanga (Union)"]}},
+            "The Skatalites":{
+                "Ball Of Fire":{
+                    kwds:"Social", "al": 15, "el": 55, songs:[
+                        "James Bond Theme"]}},
+            //edgeflow: chill challenging concentration music
+            "Thelonious Monk (1917-1982)":{
+                "Blue Note Years (1945-1955)":{
+                    kwds:"Social,Flow", "al": 59, "el": 52, songs:[
+                        "Skippy"]}},
+            "Robert Fripp":{
+                "Exposure (Third Edition & Bonus Tracks)":{
+                    kwds:"Social,Flow", "al": 63, "el": 27, songs:[
+                        "Urban Landscape"]}},
+            "Inlakesh":{
+                "Quantum Dreaming":{
+                    kwds:"Social,Flow", "al": 57, "el": 40, songs:[
+                        "Wetlands"]}},
+            "Coil":{
+                "Love's Secret Domain":{
+                    kwds:"Social,Flow", "al": 58, "el": 15, songs:[
+                        "Dark River"]}},
+            "The Art of Noise":{
+                "Singles":{
+                    kwds:"Social,Flow", "al": 59, "el": 46, songs:[
+                        "Hoops and Mallets"]}},
+            "Oleg Kuular & Aljans et al":{
+                "Deep In The Heart Of Tuva: Cowboy Music From The Wild East":{
+                    kwds:"Social,Flow", "al": 65, "el": 39, songs:[
+                        "Tuvan Industrial"]}},
+            "Amon Tobin":{
+                "Supermodified":{
+                    kwds:"Social,Flow", "al": 65, "el": 42, songs:[
+                        "Marine Machines"]}},
+            "Tortoise":{
+                "Tortoise":{
+                    kwds:"Social,Flow", "al": 69, "el": 42, songs:[
+                        "Onions Wrapped In Rubber"]}},
+            //some rain songs
+            "A Tribe Called Quest":{
+                "People's Instinctive Travels And The Paths Of Rhythm":{
+                    kwds:"Social", songs:[
+                        "Go Ahead In The Rain"]}},
+            "Aperus":{
+                "Weather Anomalies":{
+                    kwds:"Social", nt: "Heavy rain song", songs:[
+                        "Echoes of Thunderbirds"]}},
+            "Arthur Loves Plastic":{
+                "The Zero State":{
+                    kwds:"Social", songs:[
+                        "Rain"]}},
+            "The Beatles":{
+                "Past Masters Vol. 2":{
+                    kwds:"Social", songs:[
+                        "Rain"]}},
+            "Billie Holiday":{
+                "Lady in Autumn: The Best of The Verve Years [Disc 2]":{
+                    kwds:"Social", songs:[
+                        "Come Rain or Come Shine"]}},
+            "The Cure":{
+                "Disintegration":{
+                    kwds:"Social", songs:[
+                        "Prayers For Rain"]}},
+            "Eurythmics":{
+                "Greatest Hits":{
+                    kwds:"Social", songs:[
+                        "Here Comes The Rain Again"]}},
+            "Herbie Hancock":{
+                "Sextant":{
+                    kwds:"Social", songs:[
+                        "Rain Dance"]}},
+            "KLF":{
+                "The White Room (US version)":{
+                    kwds:"Social", songs:[
+                        "Make It Rain"]}},
+            //albums
+            "Brian Eno":{  //all songs on album
+                "Ambient 1: Music for Airports":{
                     kwds:"Social,Flow", songs:[
-                        "Autobahn",
-                        "Kometenmelodie 1",
-                        "Kometenmelodie 2",
-                        "Mitternacht",
-                        "Morgenspaziergang"]}},
-            "Talking Heads":{
-                "Remain In Light":{
-                    kwds:"Social", songs:[
-                        "Born Under Punches (The Heat Goes On)",
-                        "Crosseyed And Painless",
-                        "The Great Curve",
-                        "Once In A Lifetime",
-                        "Houses In Motion",
-                        "Seen And Not Seen",
-                        "Listening Wind",
-                        "The Overload"]}},
-            "Joan Armatrading":{
-                "Walk Under Ladders":{
-                    kwds:"Social", songs:[
-                        "I'm Lucky",
-                        "When I Get It Right",
-                        "Romancers",
-                        "I Wanna Hold You",
-                        "The Weakness In Me",
-                        "No Love",
-                        "At The Hop",
-                        "I Can't Lie To Myself",
-                        "Eating The Bear",
-                        "Only One"]}},
-            "Miles Davis":{
+                        "1/1",
+                        "2/1",
+                        "1/2",
+                        "2/2"]}},
+            "Miles Davis":{  //all songs on album
                 "Star People":{
                     kwds:"Social,Flow", songs:[
                         "Come Get It",
@@ -577,127 +668,7 @@ app = (function () {
                         "Speak",
                         "Star People",
                         "U'n'I",
-                        "Star On Cicely"]}},
-            "Jon Hassell":{
-                "Power Spot":{
-                    kwds:"Social,Flow,Ambient", songs:[
-                        "Power Spot",
-                        "Passage D.E",
-                        "Solaire",
-                        "Miracle Steps",
-                        "Wing Melodies",
-                        "The Elephant And The Orchid",
-                        "Air"]}},
-            "Nightmares on Wax":{
-                "Carboot Soul":{
-                    kwds:"Social,Flow,Ambient", songs:[
-                        "Les Nuits",
-                        "Morse",
-                        "Ethnic Majority",
-                        "Finer",
-                        "Ease Jimi",
-                        "Argha Noah",
-                        "Fire In The Middle",
-                        "Survival",
-                        "Capumcap",
-                        "Les Nuits (DJ Spinna Mix)",
-                        "Finer (Paul Nice Mix)",
-                        "Burn Me Slo (Feat O.C)"]}},
-            "Ozomatli":{
-                "Street Signs":{
-                    kwds:"Social", songs:[
-                        "Believe",
-                        "Love And Hope",
-                        "Street Signs",
-                        "(Who Discovered) America?",
-                        "Who's To Blame",
-                        "Te Estoy Buscando",
-                        "Saturday Night",
-                        "Déjame En Paz",
-                        "Santiago",
-                        "Ya Viene El Sol [The Beatle Bob Remix]",
-                        "Doña Isabelle",
-                        "Nadie Te Tira",
-                        "Cuando Canto"]}},
-            "Pizzicato Five":{
-                "女性上位時代":{
-                    kwds:"Social,Flow", songs:[
-                        "女性上位時代#4",
-                        "私のすべて",
-                        "お早よう",
-                        "サンキュー",
-                        // "大人になりましょう",
-                        // "女性上位時代#5",
-                        // "ベイビィ・ラヴ・チャイルド",
-                        // "トゥイギー・トゥイギー",
-                        // "トゥイギー対ジェイムズボンド",
-                        // "神様がくれたもの",
-                        // "パーティー",
-                        // "しりとりをする恋人たち",
-                        // "マーブル・インデックス",
-                        // "きみになりたい",
-                        // "むずかしい人",
-                        "TOKYO'S COOLEST SOUND",
-                        "クールの誕生",
-                        "女性上位時代#6"]}},
-            "The KLF":{
-                "Chill Out":{
-                    kwds:"Social,Flow,Ambient", songs:[
-                        "Brownsville Turnaround on the Tex-Mex Border",
-                        "Pulling Out of Ricardo and the Dusk Is Falling Fast",
-                        "Six Hours to Louisiana, Black Coffee Going Cold",
-                        "Dream Time in Lake Jackson",
-                        "Madrugada Eterna",
-                        "Justfied and Ancient Seems a Long Time Ago",
-                        "Elvis on the Radio, Steel Guitar in My Soul",
-                        "3 A.M. Somewhere Out of Beaumont",
-                        "Wichita Lineman Was a Song I Once Heard",
-                        "Trancentral Lost in My Mind",
-                        "The Lights of Baton Rouge Pass By",
-                        "A Melody from a Past Life Keeps Pulling Me Back",
-                        "Alone Again With the Dawn Coming Up"]}},
-            "Kate Bush":{
-                "Hounds of Love":{
-                    kwds:"Social", songs:[
-                        "Running Up That Hill (A Deal With God)",
-                        "Hounds Of Love",
-                        "The Big Sky",
-                        "Mother Stands For Comfort",
-                        "Cloudbusting",
-                        "And Dream Of Sheep",
-                        "Under Ice",
-                        "Waking The Witch",
-                        "Watching You Without Me",
-                        "Jig Of Life",
-                        "Hello Earth",
-                        "The Morning Fog"]}},
-            "Deep Forest":{
-                "Deep Forest":{
-                    kwds:"Social,Flow,Ambient", songs:[
-                        "Deep Forest",
-                        "Sweet Lullaby",
-                        "Hunting",
-                        "Night Bird",
-                        "The First Twilight",
-                        "Savana Dance",
-                        "Desert Walk",
-                        "White Whisper",
-                        "The Second Twilight",
-                        "Sweet Lullaby (Ambient Mix)",
-                        "Forest Hymn"]}},
-            "Cocteau Twins":{
-                "Blue Bell Knoll":{
-                    kwds:"Social,Flow", songs:[
-                        "Blue Bell Knoll",
-                        "Athol-Brose",
-                        "Carolyn's Fingers",
-                        "For Phoebe Still a Baby",
-                        "The Itchy Glowbo Blow",
-                        "Cico Buff",
-                        "Suckling the Mender",
-                        "Spooning Good Singing Gum",
-                        "A Kissed Out Red Floatboat",
-                        "Ella Megalast Burls Forever"]}}};
+                        "Star On Cicely"]}}};
         // const acctmsgs = [
         //     //bfriend thanks for sharing Song P
         //     {sndr:"1236", rcvr:"1234", msgtype:"shresp",
@@ -738,24 +709,18 @@ app = (function () {
         //     const retval = "fkdb" + idctr;
         //     idctr += 1;
         //     return retval; }
-        function addDemoSong (ar, ab, ti, idx, kwds, lastplayed) {
+        function addDemoSong (ar, ab, ti, idx, detobj, lastplayed) {
             var tn = idx + 1;
             if(tn < 10) {
                 tn = "0" + tn; }
             const path = ar + "/" + ab + "/" + tn + " " + ti + ".mp3";
             const mrd = ["C", ti, ar, ab].join("|");
             songdat[path] = {
-                "fq":"N", "al":49, "el":49, "rv":5, "kws":"", lp:lastplayed,
-                "path":path, "mrd":mrd, "ar":ar, "ab":ab, "ti":ti };
-            if(ratedSongs) {
-                songdat[path].al = 40;
-                songdat[path].el = 70;
-                if(kwds.csvcontains("Ambient")) {
-                    songdat[path].el = 25; }
-                songdat[path].rv = 8;
-                songdat[path].kws = kwds;
-                songdat[path].fq = "B";  //light up tuning fork
-                songdat[path].nt = ""; } }
+                "ar":ar, "ab":ab, "ti":ti, "path":path, "mrd":mrd,
+                "al":(detobj.al || 49), "el":(detobj.el || 49),
+                "kws":detobj.kwds || "", lp:lastplayed,
+                "rv":(ratedSongs? 8: 5), "fq":(ratedSongs? "P": "N"),
+                "nt":(detobj.nt || "")}; }
         function getSongData () {
             if(songdat) { return songdat; }
             jt.log("building fake song data, ratedSongs: " + ratedSongs);
@@ -767,7 +732,7 @@ app = (function () {
                       .toISOString();
                 Object.entries(albobj).forEach(function ([ab, detobj]) {
                     detobj.songs.forEach(function (ti, idx) {
-                        addDemoSong(ar, ab, ti, idx, detobj.kwds,
+                        addDemoSong(ar, ab, ti, idx, detobj,
                                     lp); }); }); });
             return songdat; }
         function makeDigDat () {
@@ -813,6 +778,7 @@ app = (function () {
             const np = app.pdat.songsDict()[pbi.sq[0].path];
             np.lp = new Date().toISOString();
             np.pd = "played";
+            app.player.dispatch("sob", "relightButtons");
             setTimeout(function () {  //let play call go, then tick
                 //use the main messaging utility for call sequencing.
                 app.player.dispatch("uiu", "requestPlaybackStatus", "scr.play",
@@ -1191,7 +1157,7 @@ return {
         if(mgrs.pdat.dbObj()) { return mgrs.pdat.songDataVersion(); }
         return app.fileVersion(); },
     fileVersion: function () {
-        return "v=261103";  //updated as part of release process
+        return "v=261120";  //updated as part of release process
     }
 };  //end returned functions
 }());

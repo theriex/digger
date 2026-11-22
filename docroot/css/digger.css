@@ -64,6 +64,7 @@ button { color:black; background:#ccc; cursor:pointer; font-size:small;
 .paneldiv { border:3px solid #333; border-radius:5px;
   box-shadow:3px 3px 6px #333;
   padding:5px 6px 10px 6px;
+  margin-bottom:5px;
   background-image: url('../img/panelsbg.png');
   background-attachment: fixed;
   background-size: cover;
