@@ -280,7 +280,7 @@ app = (function () {
             const loadfs = diggerapp.modules.map((p) => "js/amd/" + p.name);
             amdtimer.load.start = new Date();
             jt.loadAppModules(app, loadfs, app.docroot, 
-                              mgrs.boot.initAppModules, "?v=261120"); }
+                              mgrs.boot.initAppModules, "?v=261125"); }
     }; //end mgrs.boot returned access interface
     }());
 
@@ -501,7 +501,8 @@ app = (function () {
             //flowhigh: mid to high energy flow
             "細野晴臣 & Bill Laswell":{
                 "Interpieces Organization":{
-                    kwds:"Social,Flow", "al": 71, "el": 69, songs:[
+                    kwds:"Social,Flow", "al": 71, "el": 60,
+                    nt:"Bell tone chromatics and wind.", songs:[
                         "Interpieces"]}},
             "Ströer Duo":{
                 "Fluchtweg Madagaskar":{
@@ -538,7 +539,8 @@ app = (function () {
             //socchill: chill easy social, not flow
             "Gil Scott-Heron":{  //featured album for social display
                 "The Revolution Will Not Be Televised":{
-                    kwds:"Social", songs:[
+                    kwds:"Social", al:54, el:52, rv:10,
+                    nt:"The ads are gone, it's still right.", songs:[
                         "The Revolution Will Not Be Televised",
                         "Sex Education_ Ghetto Style",
                         "The Get Out of the Ghetto Blues",
@@ -585,7 +587,8 @@ app = (function () {
             //edgeflow: chill challenging concentration music
             "Thelonious Monk (1917-1982)":{
                 "Blue Note Years (1945-1955)":{
-                    kwds:"Social,Flow", "al": 59, "el": 52, songs:[
+                    kwds:"Social,Flow,Jazz", fq:"B", al:59, el:52,
+                    nt:"Every once in a while, forever.", songs:[
                         "Skippy"]}},
             "Robert Fripp":{
                 "Exposure (Third Edition & Bonus Tracks)":{
@@ -719,7 +722,8 @@ app = (function () {
                 "ar":ar, "ab":ab, "ti":ti, "path":path, "mrd":mrd,
                 "al":(detobj.al || 49), "el":(detobj.el || 49),
                 "kws":detobj.kwds || "", lp:lastplayed,
-                "rv":(ratedSongs? 8: 5), "fq":(ratedSongs? "P": "N"),
+                "rv":detobj.rv || (ratedSongs? 8: 5),
+                "fq":detobj.fq || (ratedSongs? "P": "N"),
                 "nt":(detobj.nt || "")}; }
         function getSongData () {
             if(songdat) { return songdat; }
@@ -827,7 +831,7 @@ app = (function () {
             ratedSongs = true;
             makeDigDat();
             makeMediaRead();
-            app.deck.dispatch("srch", "setSearchQueryString", "Me");
+            app.deck.dispatch("srch", "setSearchQueryString", "Rain");
             app.boot.addApresModulesInitTask("scr.init", function () {
                 app.player.dispatch("plui", "initInterface", mgrs.scr); }); }
     };  //end mgrs.scr returned access interface
@@ -1157,7 +1161,7 @@ return {
         if(mgrs.pdat.dbObj()) { return mgrs.pdat.songDataVersion(); }
         return app.fileVersion(); },
     fileVersion: function () {
-        return "v=261120";  //updated as part of release process
+        return "v=261125";  //updated as part of release process
     }
 };  //end returned functions
 }());
