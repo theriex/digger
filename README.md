@@ -1,11 +1,9 @@
 # digger
 Contextual music library access.
 
-## Concept
+## What it is
 
-Digger is mixing panel for your music library that automatically pulls and plays music matching your [listening context](https://epinova.com/more/contextual-music-retrieval.html).  Now you don't have to face a wall of files just to get noise in the room.
-
-Digger consists of a node.js server for file access and a browser interface for listening.  Prebuilt downloads, and a demo of the interface, are available on [DiggerHub](https://diggerhub.com).
+Digger is a shuffle-style music library player interface with controls to match music for your listening context. Prebuilt downloads, screenshots and overview information is available on [DiggerHub](https://diggerhub.com). Digger is a single page web app that can be run from any browser or webview, the Digger app is supported by its svc module for access to music and app data storage files. For this main Digger project, svc is implemented as a localhost microserver. All javascript code.
 
 
 ## Customize
