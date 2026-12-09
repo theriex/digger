@@ -3132,7 +3132,9 @@ app.top = (function () {
         function initDisplay () {
             jt.out("pantopdiv", jt.tac2html(
                 [["div", {id:"titlediv"},
-                  [["div", {id:"titleftdiv"},
+                  [["div", {id:"modindicatordiv"},
+                    ["span", {id:"modindspan"}]],
+                   ["div", {id:"titleftdiv"},
                     ["a", {href:"#DiggerHub",
                            onclick:mdfs("gen.togtopdlg", "am")},
                      ["span", {id:"hubtogspan", cla:"titlespan",

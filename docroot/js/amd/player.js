@@ -1226,7 +1226,7 @@ app.player = (function () {
                 dsp.ctrl = jt.tac2html(
                     ["a", {href:"#play", title:"Resume playback",
                            onclick:mdfs("slp.ackSleepProcDone")},
-                     ["img", {src:"img/slpres.png"}]]); }
+                     ["img", {src:"img/slpres.png", cla:"inv"}]]); }
             else {
                 if(pslp.act) {
                     dsp.stat = "Sleep set."; }
@@ -1720,11 +1720,7 @@ app.player = (function () {
         function mainPlayerControlsDivContent () {
             return [
                 ["div", {id:"ppntitlediv", cla:"ppnlinediv"},
-                 ["div", {id:"playertitle"},
-                  ["div", {cla:"songtitlediv"},
-                   [["div", {id:"playtitlebuttonsdiv"},
-                     ["span", {id:"modindspan"}]],
-                    "Starting"]]]],
+                 ["div", {id:"playertitle"}]],
                 ["div", {id:"ppnplayerdiv", cla:"ppnlinediv"},
                  ["div", {id:"audioplayerdiv"},
                   [["div", {id:"audiodiv"}],
