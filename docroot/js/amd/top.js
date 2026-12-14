@@ -193,7 +193,7 @@ app.top = (function () {
             const ves = ["newacct", "acctok", "updacc", "mailpwr", "deleteme",
                          "suggdown", "savesongs", /bd\d\d\d\S\S\S/,
                          mgrs.srs.hubSyncAPIEndpointRegex(),
-                         "fanmsg", "fancollab", "fangrpact"];
+                         "fanmsg", "fancollab", "fangrpact", "curracc"];
             if(ves.some((e) => endpoint.match(e))) {
                 return true; }
             jt.log("verifyEndpoint unknown endpoint: " + endpoint);
@@ -383,6 +383,7 @@ app.top = (function () {
             stat.ttlUnrated = 0;
             stat.overwrite = false;
             stat.walked = new Date(0);
+            stat.restored = 0;
             stat.scsv = ""; }
         function haveUnratedSongs () {
             stat.ttlSongs = 0;
@@ -424,8 +425,34 @@ app.top = (function () {
                     if(stat.overwrite) { //really need the backup data
                         jt.log(logpre + "sign in again later to retry.");
                         mgrs.asu.processSignOut(); } }); }
+        function mergeBackupSongData (ds, bs, overwrite) {
+            var ret = "";
+            const rpl = {lp:ds.lp, pd:ds.pd, pc:ds.pc};
+            if(overwrite) {
+                app.util.copyUpdatedSongData(ds, bs);
+                ret = "overwritten"; }
+            else {  //merge song rating values as needed
+                if(ds.el === 49 && bs.el && bs.el !== 49) {
+                    ds.el = bs.el; ret += "el"; }
+                if(ds.al === 49 && bs.al && bs.al !== 49) {
+                    ds.al = bs.al; ret += "al"; }
+                if(ds.rv === 5 && bs.rv && bs.rv !== 5) {
+                    ds.rv = bs.rv; ret += "rv"; }
+                const tiredvals = ["B", "Z", "O", "R"];
+                if(tiredvals.includes(bs.fq)) {
+                    ds.fq = bs.fq; ret += "fq"; }
+                if(!ds.nt && bs.nt) {
+                    ds.nt = bs.nt; ret += "nt"; }
+                if(bs.kws && ret) {
+                    ds.kws = bs.kws; ret+="kws"; } }
+            //always use latest lp even if overwrite. no bak proc looping
+            if(rpl.lp > ds.lp) {
+                ds.lp = rpl.lp;
+                ds.pd = rpl.pd;
+                ds.pc = rpl.pc; }
+            return ret; }
         function walkBackupData (songs) {
-            var restored = 0;
+            stat.restored = 0;
             const logpre = "walkBackupData ";
             const dbo = app.pdat.dbObj();
             if(stat.overwrite) {
@@ -434,17 +461,13 @@ app.top = (function () {
             songs.forEach(function (bs) {  //backup song
                 const locs = app.pdat.tiarabLookup(bs);
                 locs.forEach(function (ds) {  //dictionary song
-                    if(stat.overwrite || !ds.lp || ds.lp < bs.lp) {
-                        restored += 1;
-                        //jt.log("restoring " + bs.ti);
+                    if(mergeBackupSongData(ds, bs, stat.overwrite)) {
+                        stat.restored += 1;
                         if(stat.overwrite && bs.lp > dbo.lastSyncPlayback) {
-                            dbo.lastSyncPlayback = bs.lp; }
-                        if(ds.lp > bs.lp) {  //song has played since backup
-                            bs.lp = ds.lp; } //keep latest lp
-                        app.util.copyUpdatedSongData(ds, bs); } }); });
-            jt.log(logpre + "restored " + restored + " songs");
+                            dbo.lastSyncPlayback = bs.lp; } } }); });
+            jt.log(logpre + "restored " + stat.restored + " songs");
             stat.walked = new Date();
-            if(restored) {
+            if(stat.restored) {
                 app.pdat.writeDigDat(
                     "walkBackupData", null,
                     function (/*digdat*/) {
@@ -488,8 +511,53 @@ app.top = (function () {
             //stat.scsv still holds at least a timestamp string
             const songs = songsFromBackupData();
             if(songs && songs.length > 1) {
-                walkBackupData(songs); } }
+                walkBackupData(songs); }
+            if(jt.byId("hbkstatspan")) {
+                jt.out("hbkstatspan", (!stat.restored? "" :
+                                       "restored " + stat.restored)); } }
+        function over24hrs (ts) {
+            if(!ts) { return false; }
+            const elapsed = jt.elapsedSince(ts, "hours", 0);
+            return elapsed > 24; }
+        function updateBackupStatusDisplay () {
+            if(!jt.byId("hbkstatspan")) { return; } //display not visible
+            const acct = mgrs.aaa.getAccount();
+            if(acct && acct.settings && acct.settings.backup) {
+                const writ = acct.settings.backup.writ || "";
+                jt.out("hbktsspan", writ);
+                if(over24hrs(writ) && over24hrs(acct.modified) &&
+                   (!acct.authts || over24hrs(acct.authts))) {
+                    jt.out("hbkstatspan", jt.tac2html(
+                        ["a", {href:"#updateAcctInfo",
+                               onclick:mdfs("bak.updateAccountInfo")},
+                         "update"])); }
+                else { //account up to date and have backup info
+                    jt.out("hbkstatspan", jt.tac2html(
+                        ["a", {href:"#mergebak",
+                               onclick:mdfs("bak.clickReRead")},
+                         "merge now"])); } }
+            else { //no acct.settings.backup
+                jt.out("hbkstatspan", "unknown"); } }
     return {
+        initialize: function () {
+            app.pdat.addConfigListener("top.bak", function () {
+                if(jt.byId("hbkstatspan")) {
+                    updateBackupStatusDisplay(); }}); },
+        makeBackupDisplay: function () {
+            if(!jt.byId("backupInfoDiv")) { return; }
+            jt.out("backupInfoDiv", jt.tac2html(
+                [["span", {id:"hbklabspan", cla:"pathlabelgreyspan"},
+                  "Backup:"],
+                 ["span", {id:"hbktsspan", cla:"infospan"}],  //timestamp
+                 ["span", {id:"hbkstatspan", cla:"infospan"}],  //status
+                 ["div", {id:"afgstatdiv"}]]));  //hub call info
+            updateBackupStatusDisplay(); },
+        updateAccountInfo: function () {
+            jt.out("hbkstatspan", "");
+            mgrs.asu.fetchHubAccount(); },
+        clickReRead: function () {
+            jt.out("hbkstatspan", "");
+            mgrs.bak.readFromBackup(); },
         verifyNoUnrestoredRatings: function () {
             const logpre = "bak.vNUR ";
             if(stat.lastChecked &&
@@ -1598,11 +1666,11 @@ app.top = (function () {
                 dat.kwdefs = JSON.stringify(
                     mgrs.aaa.getDfltKeywDefs()); } }
         function hubThenLocal (buttonid, pverb, endpoint, pdat, pcontf) {
-            jt.byId(buttonid).disabled = true;
+            app.util.bdf(buttonid, true);
             jt.out("afgstatdiv", "Calling DiggerHub...");
             jt.log("hubThenLocal " + pverb + " " + endpoint);
             const gef = function (code, errtxt) {  //general errf
-                jt.byId(buttonid).disabled = false;
+                app.util.bdf(buttonid, false);
                 jt.log("hubThenLocal.gef " + code + " " + errtxt);
                 jt.out("afgstatdiv", code + ": " + errtxt); };
             const hcf = function (atk) {  //post hub call contf
@@ -1813,7 +1881,11 @@ app.top = (function () {
                         mgrs.aaa.notifyAccountChanged(); }
                     mgrs.afg.accountFanGroup("offline"); },
                 function (code, errtxt) {
-                    jt.out("afgstatdiv", code + ": " + errtxt); }); }
+                    jt.out("afgstatdiv", code + ": " + errtxt); }); },
+        fetchHubAccount: function () {
+            const url = app.util.cb("curracc", app.util.authdata());
+            hubThenLocal("ftchacc", "GET", url, null, function () {
+                jt.log("asu.fetchHubAccount completed"); }); }
     };  //end mgrs.asu returned functions
     }());
 
@@ -2582,6 +2654,7 @@ app.top = (function () {
                  p:"dbPath", n:"Digger Data"},
                 {ty:"info", htmlfs:"versionInfoHTML"},
                 {ty:"info", htmlfs:"getLatestVersionHTML", id:"updversionnote"},
+                {ty:"info", htmlfs:"backupInfoHTML"},
                 {ty:"info", htmlfs:"hubSyncInfoHTML"},
                 {ty:"btn", oc:mdfs("locla.libimpNeeded", "reread"),
                  tt:"Read all files in the music folder",
@@ -2666,6 +2739,10 @@ app.top = (function () {
                 [["span", {cla:"pathlabelgreyspan"}, "Update:"],
                  ["span", {cla:"infospan"},
                   verstat.hub + " is available on DiggerHub"]]); },
+        backupInfoHTML: function () {
+            if(!app.util.haveHubCredentials()) { return ""; }
+            setTimeout(mgrs.bak.makeBackupDisplay, 100);
+            return jt.tac2html(["div", {id:"backupInfoDiv"}]); },
         hubSyncInfoHTML: function () {
             if(!app.util.haveHubCredentials()) { return ""; }
             setTimeout(mgrs.srs.makeStatusDisplay, 100);

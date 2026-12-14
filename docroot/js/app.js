@@ -280,7 +280,7 @@ app = (function () {
             const loadfs = diggerapp.modules.map((p) => "js/amd/" + p.name);
             amdtimer.load.start = new Date();
             jt.loadAppModules(app, loadfs, app.docroot, 
-                              mgrs.boot.initAppModules, "?v=261208"); }
+                              mgrs.boot.initAppModules, "?v=261214"); }
     }; //end mgrs.boot returned access interface
     }());
 
@@ -319,6 +319,7 @@ app = (function () {
         //button disable/enable with fading
         bdf: function (buttonid, disable) {
             const button = jt.byId(buttonid);
+            if(!button) { return; }
             if(disable || !button.disabled) {
                 button.disabled = true;
                 button.style.opacity = 0.3; }
@@ -1161,7 +1162,7 @@ return {
         if(mgrs.pdat.dbObj()) { return mgrs.pdat.songDataVersion(); }
         return app.fileVersion(); },
     fileVersion: function () {
-        return "v=261208";  //updated as part of release process
+        return "v=261214";  //updated as part of release process
     }
 };  //end returned functions
 }());
