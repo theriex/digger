@@ -1552,7 +1552,7 @@ app.player = (function () {
 
     //side overlay buttons manager
     mgrs.sob = (function () {
-        const rtd = {bact:"", mow:"325px", moh:""};
+        const rtd = {bact:"", mow:"325px", moh:"", ctmo:null};
         const btns = {
             tune: {img:"tunefork.png", imga:"tuneforkact.png",
                    nexto:"ppntitlediv", title:"Tuning frequency and details",
@@ -1646,6 +1646,9 @@ app.player = (function () {
                 else {
                     jt.byId(nmk(btn, "img")).src = "img/" + bob.img; } }); },
         toggleOverlay: function (btn, open) {
+            if(rtd.tmo) {
+                clearTimeout(rtd.tmo);
+                rtd.tmo = null; }
             if((rtd.bact !== btn && btn !== "close") || //open btn dlg
                (rtd.bact === btn && open)) {  //leave open and redraw btn dlg
                 var html = "";
@@ -1664,7 +1667,8 @@ app.player = (function () {
                     style("pplovcdiv", {left:"0px"}); }, 50); }
             else { //toggle closed
                 rtd.bact = "";
-                setTimeout(function () {
+                rtd.tmo = setTimeout(function () {
+                    rtd.tmo = null;
                     jt.out("panplayoverlaydiv", "");
                     style("panplayoverlaydiv", {width:"0px"}); }, 500);
                 style("pplovcdiv", {left:rtd.mow}); }
