@@ -721,6 +721,7 @@ app.player = (function () {
             var rbv = event.target.value;
             if(!isSubcatValue(rbv, pmso.song.fq)) {  //value changed
                 pmso.song.fq = rbv;   //for updated song save
+                mgrs.sob.toggleOverlay("close");  //change done, convenience
                 mgrs.sob.relightButtons();
                 mgrs.scm.noteSongModified("freq"); } },
         bumpTired: function (song) {  //general utility
@@ -778,9 +779,14 @@ app.player = (function () {
                    ["a", {href:"#share", onclick:mdfs("cmt.shareDlg")},
                     ["img", {id:"sharebimg", cla:"inv",
                              src:"img/share.png"}]]]]); }
+        function setCommentFocusIfEmpty () {
+            const ced = jt.byId("cmteditdiv");
+            if(ced && pmso.song && !cleanCommentText(pmso.song.nt)) {
+                ced.focus(); } }
         function cleanCommentText (txt) {
             txt = txt || "";
             if(txt) {
+                txt = txt.replace(/<[^>]*>/g, ""); //clear any stray html
                 txt = txt.replace(/Amazon.com Song ID: \d+/, "").trim();
                 txt = txt.replace(/copyright \d\d\d\d .*/ig, "").trim(); }
             return txt; }
@@ -822,10 +828,12 @@ app.player = (function () {
         hasComment: function (song) {
             return (song && cleanCommentText(song.nt)); },
         commentDialogHTML: function () {
+            setTimeout(setCommentFocusIfEmpty, 400);
             return jt.tac2html(
                 ["div", {id:"cmtdlgcontentdiv"}, commentDlgContentHTML()]); },
         resetDialogContent: function () {
-            jt.out("cmtdlgcontentdiv", commentDlgContentHTML()); },
+            jt.out("cmtdlgcontentdiv", commentDlgContentHTML());
+            mgrs.sob.toggleOverlay("close"); }, //change done, convenience
         commentEditDivFocus: function () {
             jt.out("cmtsharebuttondiv", "");  //disable share while editing
             jt.out("cmtsavecanceldiv", jt.tac2html(
@@ -842,7 +850,8 @@ app.player = (function () {
             pmso.song.nt = cmt;
             mgrs.sob.relightButtons();
             mgrs.scm.noteSongModified("commentsave");
-            mgrs.cmt.resetDialogContent(); },
+            mgrs.cmt.resetDialogContent();
+            mgrs.sob.toggleOverlay("close"); }, //change done, convenience
         shareDlg: function () {
             jt.out("cmtdlgcontentdiv", jt.tac2html(
                 [["div", {id:"shrstatdiv"}],
@@ -1362,6 +1371,7 @@ app.player = (function () {
                 pmso.song = app.pdat.songsDict()[pbsh.path]; }
             pmso.state = pbsh.state;
             updateSongTitleDisplay();
+            mgrs.sob.relightButtons();
             mgrs.plui.updateTransportControls(pbsh);
             app.deck.songStatusUpdated();
             mgrs.slp.notePlayerStateChange(); }

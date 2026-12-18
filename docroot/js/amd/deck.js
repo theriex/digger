@@ -437,9 +437,10 @@ app.deck = (function () {
             //A play first song is specified if choosing a song from search,
             //otherwise try keep the currently playing song, or rebuild from
             //scratch and play the first queued song.
-            jt.log("rebuildPlaybackQueue " + reason);
+            const logpre = "rebuildPlaybackQueue ";
+            jt.log(logpre + reason);
+            const nps = app.player.nowPlayingSong();
             if(!pfsg) {
-                const nps = app.player.nowPlayingSong();
                 //if the song is no longer playing, it might have been the
                 //last song on the album, or it was intentionally paused.
                 //Either way it is better to not play it again.
@@ -453,13 +454,21 @@ app.deck = (function () {
             else {
                 rpqtd.wait = rpqtd.maxf; }   //use maximum timeout wait
             if(rpqtd.tmo) {  //already waiting to run, don't schedule another
-                return jt.log("pbq requild already scheduled"); }
+                return jt.log("pbq rebuild already scheduled"); }
             indicateDeckRebuildProcessing();
             rpqtd.lc = new Date();
             rpqtd.tmo = setTimeout(function () {
                 rpqtd.tmo = null;
-                setAndPlayQueue(mgrs.sqb.makeSelectionQueue(pfsg)); },
-                                   rpqtd.wait); }
+                const queue = mgrs.sqb.makeSelectionQueue(pfsg);
+                if(!queue || !queue.length) {
+                    jt.log(logpre + "empty queue");
+                    setAndPlayQueue([]); }
+                else if(queue.length === 1 && nps &&
+                        queue[0].path === nps.path) {
+                    jt.log(logpre + "only currently playing song in queue");
+                    setAndPlayQueue([]); }
+                else {
+                    setAndPlayQueue(queue); } }, rpqtd.wait); }
         function restoreAutoplaySelectionQueueSettings () {
             const csq = app.pdat.prst("deck.csq");
             if(!csq.paths) {
