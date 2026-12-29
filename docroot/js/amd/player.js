@@ -676,6 +676,33 @@ app.player = (function () {
             if(songval === "0") { songval = "P"; }  //tolerate bad data init
             songval = songval.slice(0, 1);  //e.g treat "DP" as Deleted
             return isSubcatValue(radval, songval); }
+        function sequenceOptions (side) {
+            const selected = app.deck.dispatch("seq", "neighbor",
+                                              pmso.song.path, side);
+            const choices = app.deck.dispatch("seq", "choices", pmso.song, side);
+            if(!choices.length && !selected) { return ""; }
+            const id = "seq" + side;
+            const options = [["option", {value:""}, "Any song"]];
+            if(selected && !choices.some((s) => s.path === selected)) {
+                options.push(["option", {disabled:true, selected:true}, "Unavailable"]); }
+            choices.forEach(function (s) {
+                let title = s.ti || s.path;
+                if(choices.length > 1) {
+                    title += " - " + s.ar + " (" + s.path + ")"; }
+                options.push(["option", {value:encodeURIComponent(s.path),
+                                         selected:jt.toru(selected === s.path)},
+                              title.replace(/&/g, "&amp;").replace(/</g, "&lt;")]); });
+            return jt.tac2html(
+                ["div", {cla:"seqlink"},
+                 [["label", {fo:id}, side === "after"? "Play after" : "Play before"],
+                  ["select", {id:id, name:side,
+                              "data-song":encodeURIComponent(pmso.song.path),
+                              onchange:mdfs("sfq.updateSequence", "event")}, options]]]); }
+        function sequenceHTML () {
+            const choices = sequenceOptions("after") + sequenceOptions("before");
+            if(!choices) { return ""; }
+            return jt.tac2html(["div", {id:"seqoptionsdiv"},
+                                ["Keep together in future shuffles", choices]]); }
         function dupesHTML () {
             var pp = ""; var ddct = ""; var dupesongshtml = "";
             const dupes = app.deck.dispatch("sdt", "getSongDupes", pmso.song);
@@ -717,6 +744,12 @@ app.player = (function () {
                  avs.map((av) =>
                      ["tr", [["td", av[0] + ":"], ["td", av[1]]]])]); }
     return {
+        updateSequence: function (event) {
+            const sel = event.target;
+            if(pmso.song && pmso.song.path === decodeURIComponent(sel.dataset.song)) {
+                app.deck.dispatch("seq", "setNeighbor", pmso.song, sel.name,
+                                  decodeURIComponent(sel.value));
+                mgrs.sob.relightButtons(); } },
         updateSongFrequency: function (event) {
             var rbv = event.target.value;
             if(!isSubcatValue(rbv, pmso.song.fq)) {  //value changed
@@ -739,7 +772,8 @@ app.player = (function () {
                 if(mgrs.sfq.bumpTired(pmso.song)) {  //made tireder
                     mgrs.scm.noteSongModified("freqbump"); } } },
         hasFrequencyTuning: function (song) {
-            return (song.fq && tuningDisplayMode(song.fq) !== "P"); },
+            return (song.fq && tuningDisplayMode(song.fq) !== "P") ||
+                app.deck.dispatch("seq", "sequence", song.path).length > 1; },
         tuningDialog: function () {
             return jt.tac2html(
                 [attrValTable([["Title", pmso.song.ti],
@@ -755,6 +789,7 @@ app.player = (function () {
                                    onclick:mdfs("sfq.updateSongFrequency",
                                                 "event")}],
                         ["label", {fo:"tunerad" + fo.v}, fo.t]]])],
+                 sequenceHTML(),
                  ["div", {id:"tuningdetdiv"},
                   [attrValTable([["Genre", genreValue(pmso.song)],
                                  ["Plays", pmso.song.pc],

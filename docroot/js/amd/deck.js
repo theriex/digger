@@ -250,6 +250,81 @@ app.deck = (function () {
     }());
 
 
+    //Album links are local playback preferences, not ratings. Store the
+    //actual paths chosen by the listener (including the album edition).
+    mgrs.seq = (function () {
+        function pairs () {
+            return app.pdat.prst("deck.sequences").pairs || []; }
+        function neighbor (path, side) {
+            const i = side === "after"? 1 : 0;
+            const pair = pairs().find((p) => p[i] === path);
+            return pair && pair[1 - i]; }
+        function sequence (path) {
+            const paths = [path];
+            let prev = neighbor(path, "after");
+            while(prev && !paths.includes(prev)) {
+                paths.unshift(prev);
+                prev = neighbor(prev, "after"); }
+            let next = neighbor(path, "before");
+            while(next && !paths.includes(next)) {
+                paths.push(next);
+                next = neighbor(next, "before"); }
+            return paths; }
+        function choices (song, side) {
+            if(!song.ab || song.ab === "Singles" || !song.mdtn) { return []; }
+            const after = side === "after";
+            const track = Number(song.mdtn) + (after? -1 : 1);
+            if(track < 1) { return []; }
+            const disc = Number(song.mddn || 1);
+            const opposite = after? "before" : "after";
+            const album = Object.values(app.pdat.songsDict()).filter((s) =>
+                s.ab === song.ab && Number(s.mddn || 1) === disc &&
+                Number(s.mdtn) === track && app.deck.isDeckable(s));
+            return album.filter(function (s) {
+                const linked = neighbor(s.path, opposite);
+                return !linked || linked === song.path; }); }
+    return {
+        choices: choices,
+        neighbor: neighbor,
+        sequence: sequence,
+        setNeighbor: function (song, side, path) {
+            if(path && !choices(song, side).some((s) => s.path === path)) {
+                return; }  //library may have changed while tuning
+            const after = side === "after";
+            const links = pairs().filter((p) => p[after? 1 : 0] !== song.path);
+            if(path) {
+                links.push(after? [path, song.path] : [song.path, path]); }
+            app.pdat.prst("deck.sequences", "updated").pairs = links;
+            app.pdat.writeDigDat("deck.seq"); },
+        expand: function (songs, first) {
+            if(!pairs().length) { return songs; }
+            const sd = app.pdat.songsDict();
+            const result = [];
+            const used = new Set();
+            songs.forEach(function (song) {
+                if(used.has(song.path)) { return; }
+                let paths = sequence(song.path);
+                paths.forEach((p) => used.add(p));
+                //Explicit play or a rebuild mid-sequence must not rewind.
+                const pinned = first && first.path === song.path;
+                if(pinned) { paths = paths.slice(paths.indexOf(song.path)); }
+                if(result.length + paths.length <= app.player.playQueueMax &&
+                   paths.every((p) => sd[p] && app.deck.isDeckable(sd[p]))) {
+                    result.push(...paths.map((p) => sd[p])); }
+                else if(pinned) { result.push(song); } });
+            return result; },
+        invalidated: function (remaining, current) {
+            const filtered = mgrs.util.filterByFilters(remaining);
+            if(!pairs().length) { return filtered.failed; }
+            //Only one song needs to match the filters to carry its group.
+            const matched = new Set(filtered.passed.map((m) => m.so.path));
+            if(current) { matched.add(current.path); }
+            return filtered.failed.filter((m) => !app.deck.isDeckable(m.so) ||
+                !sequence(m.so.path).some((p) => matched.has(p))); }
+    };
+    }());
+
+
     //The selection queue builder handles creating a queue of play-eligible
     //songs distributed by artist, least recently played first.
     mgrs.sqb = (function () {
@@ -385,7 +460,7 @@ app.deck = (function () {
             distributeLRPSongsAcrossArtists();
             unwindDistributedSongsIntoQueue();
             prependPlayFirstSongIfSpecified();
-            return resq; },
+            return mgrs.seq.expand(resq, pfsg); },
         getFilterCounts: function () { return fcs; }
     };  //end mgrs.sqb returned functions
     }());
@@ -636,10 +711,11 @@ app.deck = (function () {
                                          logpre + "with < 7 left"); }
                 else {  //rebuild if any songs should no longer be queued
                     const rems = remainingQueuedSongs(csq);
-                    const fbf = mgrs.util.filterByFilters(rems);
-                    if(fbf.failed.length > 0) {
+                    const failed = mgrs.seq.invalidated(
+                        rems, app.player.nowPlayingSong());
+                    if(failed.length > 0) {
                         rebuildPlaybackQueue(app.player.nowPlayingSong(),
-                                             logpre + fbf.failed.length +
+                                             logpre + failed.length +
                                              " songs invalidated."); } } } },
         forceRebuild: function () {
             if(mgrs.gen.getSongSeqMgrName() === "csa") {
@@ -658,9 +734,12 @@ app.deck = (function () {
         exciseSongByIndex: function (idx) {
             const csq = app.pdat.prst("deck.csq");
             idx += csq.idx + 1;  //adjust for queue pos and now playing song
-            if(!csq.paths || csq.paths.length < idx) {
+            if(!csq.paths || csq.paths.length <= idx) {
                 return jt.log("exciseSongByIndex invalid idx: " + idx); }
-            csq.paths.splice(idx, 1);   //remove from queue.
+            //Snoozing an upcoming track must not leave half a sequence.
+            const group = mgrs.seq.sequence(csq.paths[idx]);
+            csq.paths = csq.paths.filter((p, i) =>
+                i <= csq.idx || !group.includes(p));
             app.pdat.prst("deck.csq", "updated");
             playQueueFromIndex(); },    //update the player and persist queue
         emptyQueueDisplay: function () {
