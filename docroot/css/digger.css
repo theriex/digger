@@ -184,6 +184,11 @@ button { color:black; background:#ccc; cursor:pointer; font-size:small;
 #tuneopta { margin-right:10px; }
 .tuneoptiondiv { display:inline-block; font-size:small;
   padding:0px 14px 0px 3px; }
+#seqoptionsdiv { margin:6px 0; width:300px; padding:5px; font-size:small;
+  border-radius:8px; background:whitesmoke; text-align:center; }
+.seqlink { display:flex; align-items:center; margin-top:4px; }
+.seqlink label { width:80px; text-align:left; }
+.seqlink select { flex:1; min-width:0; font-size:inherit; padding:4px; }
 .tunactimg { max-height:22px; }
 #tunedetdiv { margin-top:8px; position:relative; }
 #prevplaydiv, #songurldiv, #playcountdiv, #genresdiv { font-size:x-small; }
